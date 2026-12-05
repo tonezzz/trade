@@ -6,6 +6,9 @@
   vars:
     trade_backup_dir: "/home/tony/CascadeProjects/trade/backups"
     trade_backup_retention_days: 30
+    trade_db_host: localhost
+    trade_db_user: chaba
+    trade_db_name: trade
   tasks:
     - name: Run Trade Database Backup
       ansible.builtin.include_tasks: ../roles/trade/tasks/backup.yml

@@ -7,7 +7,7 @@
 
 - name: Dump Trade PostgreSQL Database
   ansible.builtin.command:
-    cmd: "pg_dump -U postgres -h localhost -d trade_db -F c -b -v -f {{ trade_backup_dir }}/trade_backup_{{ ansible_date_time.iso8601_basic }}.dump"
+    cmd: "pg_dump -U {{ trade_db_user | default('chaba') }} -h {{ trade_db_host | default('localhost') }} -d {{ trade_db_name | default('trade') }} -F c -b -v -f {{ trade_backup_dir }}/trade_backup_{{ ansible_date_time.iso8601_basic }}.dump"
   register: dump_result
   changed_when: true
 
