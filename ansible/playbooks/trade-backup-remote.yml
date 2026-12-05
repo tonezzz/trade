@@ -1,0 +1,36 @@
+---
+- name: Trade Database Backup & Remote Replication
+  hosts: localhost
+  connection: local
+  gather_facts: true
+  vars:
+    trade_backup_dir: "/home/tony/CascadeProjects/trade/backups"
+    trade_backup_retention_days: 30
+    gdrive_dest: "gdrive:trade-backups/trade"
+    tondell_dest: "tony-dell:/home/tony/backups/trade"
+  tasks:
+    - name: Run local backup tasks
+      ansible.builtin.include_tasks: ../roles/trade/tasks/backup.yml
+
+    - name: Locate latest trade backup archives
+      ansible.builtin.find:
+        paths: "{{ trade_backup_dir }}"
+        patterns: "trade_backup_*.tar.gz"
+        age: "1d"
+      register: trade_backup_candidates
+
+    - name: Set backup file list for remote copy
+      ansible.builtin.set_fact:
+        trade_backup_files: "{{ trade_backup_candidates.files | map(attribute='path') | list }}"
+
+    - name: Copy latest trade backups to Google Drive via rclone
+      ansible.builtin.command:
+        cmd: "rclone copy {{ trade_backup_dir }} {{ gdrive_dest }} --include 'trade_backup_*.tar.gz'"
+      register: gdrive_copy_result
+      changed_when: false
+
+    - name: Copy latest trade backups to tony-dell external via rsync over ssh
+      ansible.builtin.command:
+        cmd: "rsync -avz --partial --progress {{ item }} {{ tondell_dest }}/"
+      loop: "{{ trade_backup_files }}"
+      changed_when: false

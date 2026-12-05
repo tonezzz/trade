@@ -1,0 +1,6 @@
+---
+- name: Copy latest trade backups to Google Drive via rclone
+  ansible.builtin.command:
+    cmd: "rclone copy {{ trade_backup_dir }} {{ gdrive_dest }} --include 'trade_backup_*.tar.gz'"
+  register: gdrive_copy_result
+  changed_when: false
