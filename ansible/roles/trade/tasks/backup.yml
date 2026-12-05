@@ -1,0 +1,30 @@
+---
+- name: Ensure trade backup directory exists
+  ansible.builtin.file:
+    path: "{{ trade_backup_dir }}"
+    state: directory
+    mode: '0755'
+
+- name: Dump Trade PostgreSQL Database
+  ansible.builtin.command:
+    cmd: "pg_dump -U postgres -h localhost -d trade_db -F c -b -v -f {{ trade_backup_dir }}/trade_backup_{{ ansible_date_time.iso8601_basic }}.dump"
+  register: dump_result
+  changed_when: true
+
+- name: Archive dump into tar.gz
+  ansible.builtin.shell: |
+    tar -czf {{ trade_backup_dir }}/trade_backup_{{ ansible_date_time.iso8601_basic }}.tar.gz -C {{ trade_backup_dir }} trade_backup_{{ ansible_date_time.iso8601_basic }}.dump
+  args:
+    creates: "{{ trade_backup_dir }}/trade_backup_{{ ansible_date_time.iso8601_basic }}.tar.gz"
+
+- name: Delete old backups beyond retention
+  ansible.builtin.find:
+    paths: "{{ trade_backup_dir }}"
+    patterns: "trade_backup_*.tar.gz"
+  register: old_backups
+
+- name: Remove stale backups
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    state: absent
+  loop: "{{ old_backups.files | selectattr('mtime', 'lt', (ansible_date_time.epoch | int - trade_backup_retention_days | int * 86400)) | list }}"
