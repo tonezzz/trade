@@ -1,0 +1,5 @@
+---
+trade_app_dir: "/home/tony/CascadeProjects/trade"
+trade_python_path: "/home/tony/CascadeProjects/trade/venv"
+trade_db_url: "postgresql://postgres:postgres@localhost:5432/trade_db"
+chaba_web_public: "/home/tony/CascadeProjects/chaba/stacks/web/public/apps/trade"
