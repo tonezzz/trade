@@ -6,9 +6,9 @@
   vars:
     trade_backup_dir: "/home/tony/CascadeProjects/trade/backups"
     trade_backup_retention_days: 30
-    trade_db_host: localhost
+    trade_db_host: 100.68.142.13
     trade_db_user: chaba
-    trade_db_name: trade
+    trade_db_name: chaba
     gdrive_dest: "gdrive:trade-backups/trade"
     tondell_dest: "tony-dell:/home/tony/backups/trade"
   tasks:
