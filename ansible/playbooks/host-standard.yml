@@ -1,0 +1,14 @@
+---
+- name: Apply Trade Host Standard Packages
+  hosts: localhost
+  connection: local
+  gather_facts: true
+  vars:
+    trade_install_host_packages: true
+    trade_host_packages:
+      - postgresql-client
+      - rsync
+      - rclone
+  tasks:
+    - name: Install host standard packages
+      ansible.builtin.include_tasks: ../roles/trade/tasks/host-standard.yml

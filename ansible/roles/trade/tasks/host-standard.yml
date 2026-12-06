@@ -1,0 +1,7 @@
+---
+- name: Ensure host standard packages are installed (includes pg_dump/postgresql-client)
+  ansible.builtin.package:
+    name: "{{ trade_host_packages }}"
+    state: present
+  become: true
+  when: trade_install_host_packages | default(false) | bool

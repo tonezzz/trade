@@ -9,6 +9,9 @@
     trade_db_host: 100.68.142.13
     trade_db_user: chaba
     trade_db_name: chaba
+    trade_db_use_container_dump: true
+    trade_db_ssh_host: tony-dell
+    trade_db_container: chaba-postgres-16
     gdrive_dest: "gdrive:trade-backups/trade"
     tondell_dest: "tony-dell:/home/tony/backups/trade"
   tasks:
@@ -19,7 +22,7 @@
       ansible.builtin.find:
         paths: "{{ trade_backup_dir }}"
         patterns: "trade_backup_*.tar.gz"
-        age: "1d"
+        age: "-1d"
       register: trade_backup_candidates
 
     - name: Set backup file list for remote copy
@@ -30,6 +33,11 @@
       ansible.builtin.command:
         cmd: "rclone copy {{ trade_backup_dir }} {{ gdrive_dest }} --include 'trade_backup_*.tar.gz'"
       register: gdrive_copy_result
+      changed_when: false
+
+    - name: Ensure tony-dell backup destination exists
+      ansible.builtin.command:
+        cmd: "ssh -o BatchMode=yes -o ConnectTimeout=10 tony-dell mkdir -p /home/tony/backups/trade"
       changed_when: false
 
     - name: Copy latest trade backups to tony-dell external via rsync over ssh

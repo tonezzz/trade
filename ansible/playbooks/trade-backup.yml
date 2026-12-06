@@ -9,6 +9,9 @@
     trade_db_host: 100.68.142.13
     trade_db_user: chaba
     trade_db_name: chaba
+    trade_db_use_container_dump: true
+    trade_db_ssh_host: tony-dell
+    trade_db_container: chaba-postgres-16
   tasks:
     - name: Run Trade Database Backup
       ansible.builtin.include_tasks: ../roles/trade/tasks/backup.yml

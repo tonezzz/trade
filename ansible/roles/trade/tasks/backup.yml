@@ -5,9 +5,18 @@
     state: directory
     mode: '0755'
 
-- name: Dump Trade PostgreSQL Database
-  ansible.builtin.command:
-    cmd: "pg_dump -U {{ trade_db_user | default('chaba') }} -h {{ trade_db_host | default('localhost') }} -d {{ trade_db_name | default('trade') }} -F c -b -v -f {{ trade_backup_dir }}/trade_backup_{{ ansible_date_time.iso8601_basic }}.dump"
+- name: Dump Trade PostgreSQL Database (via container exec on DB host)
+  ansible.builtin.shell: |
+    set -euo pipefail
+    DUMP="{{ trade_backup_dir }}/trade_backup_{{ ansible_date_time.iso8601_basic }}.dump"
+    {% if trade_db_use_container_dump | default(false) | bool %}
+    ssh -o BatchMode=yes -o ConnectTimeout=10 {{ trade_db_ssh_host | default('tony-dell') }} \
+      "podman exec {{ trade_db_container | default('chaba-postgres-16') }} pg_dump -U {{ trade_db_user | default('chaba') }} -d {{ trade_db_name | default('trade') }} -F c -b" > "$DUMP"
+    {% else %}
+    pg_dump -U {{ trade_db_user | default('chaba') }} -h {{ trade_db_host | default('localhost') }} -d {{ trade_db_name | default('trade') }} -F c -b -v -f "$DUMP"
+    {% endif %}
+  args:
+    executable: /bin/bash
   register: dump_result
   changed_when: true
 

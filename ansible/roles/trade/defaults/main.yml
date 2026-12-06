@@ -3,3 +3,19 @@ trade_app_dir: "/home/tony/CascadeProjects/trade"
 trade_python_path: "/home/tony/CascadeProjects/trade/venv"
 trade_db_url: "postgresql://postgres:postgres@localhost:5432/trade_db"
 chaba_web_public: "/home/tony/CascadeProjects/chaba/stacks/web/public/apps/trade"
+
+# Host standard packages for backup/ops
+trade_host_packages:
+  - postgresql-client
+  - rsync
+  - rclone
+
+# Backup defaults (DB lives in chaba-postgres-16 on tony-dell)
+trade_backup_dir: "/home/tony/CascadeProjects/trade/backups"
+trade_backup_retention_days: 30
+trade_db_host: 100.68.142.13
+trade_db_user: chaba
+trade_db_name: chaba
+trade_db_use_container_dump: true
+trade_db_ssh_host: tony-dell
+trade_db_container: chaba-postgres-16
