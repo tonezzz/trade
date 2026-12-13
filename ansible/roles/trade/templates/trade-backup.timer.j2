@@ -1,0 +1,12 @@
+[Unit]
+Description=Nightly trade database backup and remote replication
+Documentation=file://{{ trade_repo_dir }}/ansible/playbooks/trade-backup-remote.yml
+
+[Timer]
+OnCalendar={{ trade_backup_timer_schedule }}
+RandomizedDelaySec=10min
+Persistent=true
+Unit=trade-backup.service
+
+[Install]
+WantedBy=timers.target

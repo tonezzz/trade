@@ -1,0 +1,13 @@
+[Unit]
+Description=Trade DB backup: local archive + GDrive + tony-dell (via Ansible)
+Documentation=file://{{ trade_repo_dir }}/ansible/playbooks/trade-backup-remote.yml
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory={{ trade_repo_dir }}
+# systemd user units get a minimal PATH; rclone lives in ~/.local/bin.
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart={{ trade_ansible_playbook }} {{ trade_backup_playbook }}
+TimeoutStartSec=30m

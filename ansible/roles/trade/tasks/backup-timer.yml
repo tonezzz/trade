@@ -1,0 +1,57 @@
+---
+# Installs the nightly trade DB backup + remote-replication timer as a
+# *user* systemd unit on the host that runs the backup playbook (idc02).
+# User units need no sudo; the playbook uses localhost + connection: local.
+
+- name: Ensure systemd user unit directory exists
+  ansible.builtin.file:
+    path: "{{ trade_backup_timer_unit_dir }}"
+    state: directory
+    mode: "0755"
+
+- name: Install trade backup service unit
+  ansible.builtin.template:
+    src: ../templates/trade-backup.service.j2
+    dest: "{{ trade_backup_timer_unit_dir }}/trade-backup.service"
+    mode: "0644"
+  register: trade_backup_service_unit
+
+- name: Install trade backup timer unit
+  ansible.builtin.template:
+    src: ../templates/trade-backup.timer.j2
+    dest: "{{ trade_backup_timer_unit_dir }}/trade-backup.timer"
+    mode: "0644"
+  register: trade_backup_timer_unit
+
+- name: Validate the two user units before rollout
+  ansible.builtin.command:
+    cmd: "systemd-analyze --user verify {{ item.dest }}"
+  loop:
+    - { dest: "{{ trade_backup_timer_unit_dir }}/trade-backup.service" }
+    - { dest: "{{ trade_backup_timer_unit_dir }}/trade-backup.timer" }
+  register: trade_backup_unit_verify
+  changed_when: false
+  failed_when: trade_backup_unit_verify.rc != 0
+
+- name: Reload the user systemd manager
+  ansible.builtin.systemd_service:
+    daemon_reload: true
+    scope: user
+
+- name: Enable and start the nightly trade backup timer
+  ansible.builtin.systemd_service:
+    name: trade-backup.timer
+    state: started
+    enabled: true
+    scope: user
+  when: not ansible_check_mode  # unit files don't exist in check mode
+
+- name: Show installed timer status
+  ansible.builtin.command:
+    cmd: "systemctl --user list-timers trade-backup.timer --no-pager"
+  changed_when: false
+  register: trade_backup_timer_status
+
+- name: Report installed timer
+  ansible.builtin.debug:
+    var: trade_backup_timer_status.stdout_lines

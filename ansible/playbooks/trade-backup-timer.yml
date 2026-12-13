@@ -1,0 +1,16 @@
+---
+# Installs/verifies the nightly trade backup user timer on the host that
+# runs the backup (idc02). No sudo required — systemd --user scope.
+- name: Install nightly trade backup timer
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    trade_repo_dir: "/home/tony/CascadeProjects/trade-repo"
+    trade_ansible_playbook: "/home/tony/.local/bin/ansible-playbook"
+    trade_backup_playbook: "{{ trade_repo_dir }}/ansible/playbooks/trade-backup-remote.yml"
+    trade_backup_timer_unit_dir: "/home/tony/.config/systemd/user"
+    trade_backup_timer_schedule: "*-*-* 02:30:00"
+  tasks:
+    - name: Install backup timer units
+      ansible.builtin.include_tasks: ../roles/trade/tasks/backup-timer.yml
